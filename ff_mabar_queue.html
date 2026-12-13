@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Mabar Queue</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--accent:#4f46e5;--accent2:#eef2ff;--green:#15803d;--amber:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 5vw;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;letter-spacing:-.04em;font-size:20px}.brand span{color:var(--accent)}.tag{font-size:12px;color:var(--muted);background:#f1f3f8;padding:6px 10px;border-radius:20px}
+main{max-width:1100px;margin:32px auto;padding:0 20px}.intro{margin-bottom:24px}.intro h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.05em;margin:0 0 6px}.intro p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:350px 1fr;gap:20px;align-items:start}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #17203308}.card h2{font-size:17px;margin:0 0 16px;letter-spacing:-.02em}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input{width:100%;padding:12px 13px;border:1px solid #dce2ec;border-radius:10px;font:inherit;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #4f46e51a}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer;transition:.15s}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:#fff;width:100%;margin-top:16px}.secondary{background:var(--accent2);color:var(--accent)}.quiet{background:#f2f4f8;color:#344054}.danger{background:#fff1f2;color:var(--red)}.small{padding:7px 10px;font-size:12px}
+.locked{text-align:center;padding:18px 4px}.lockicon{width:48px;height:48px;border-radius:15px;background:var(--accent2);color:var(--accent);display:grid;place-items:center;margin:0 auto 12px;font-size:23px}.locked p{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:#f8f9fc;border:1px solid var(--line);border-radius:13px;padding:13px}.stat b{display:block;font-size:24px;letter-spacing:-.04em}.stat span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px;flex-wrap:wrap}.toolbar h2{margin:0}.queue{display:flex;flex-direction:column;gap:9px}.player{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:13px;padding:12px}.num{width:42px;height:42px;border-radius:12px;background:#f0f2f8;display:grid;place-items:center;font-weight:800;color:#475467}.name{font-weight:750}.id{font-size:12px;color:var(--muted)}.right{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.status{font-size:11px;font-weight:750;padding:5px 8px;border-radius:20px;background:#f2f4f8;color:#475467;white-space:nowrap}.waiting{background:#fff7e6;color:var(--amber)}.called{background:#eef2ff;color:var(--accent)}.playing{background:#ecfdf3;color:var(--green)}.done{background:#f2f4f8;color:#667085}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;border:1px dashed #d8deea;border-radius:13px}.note{font-size:12px;color:var(--muted);margin-top:14px}.adminbar{display:flex;align-items:center;gap:8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:white;padding:11px 16px;border-radius:10px;box-shadow:0 8px 30px #0002;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 15px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}main{margin:22px auto}.card{padding:18px}}
+@media(max-width:440px){header{padding:15px 18px}.player{grid-template-columns:40px 1fr}.right{grid-column:2;justify-content:flex-start}.num{width:36px;height:36px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand">FF <span>MABAR</span> QUEUE</div><div class="adminbar"><span class="tag">ADMIN MANAGED</span><button class="secondary small" id="loginBtn">Masuk Admin</button></div></header>
+<main>
+<section class="intro"><h1>Antrean Mabar Free Fire</h1><p>Kelola giliran pemain dengan rapi. Admin yang menambahkan dan mengatur antrean.</p></section>
+<div class="grid">
+<section class="card">
+ <div id="loginPanel">
+  <div class="locked"><div class="lockicon">⌑</div><h2>Panel Admin</h2><p>Masuk untuk menambahkan pemain dan mengatur antrean.</p></div>
+  <label for="pin">PIN Admin</label><input id="pin" type="password" placeholder="Masukkan PIN admin" inputmode="numeric">
+  <button class="primary" id="unlock">Masuk</button>
+  <p class="note">PIN demo awal: <b>1234</b>. Ubah nilai ADMIN_PIN di file HTML sebelum digunakan.</p>
+ </div>
+ <div id="adminPanel" class="hidden">
+  <div class="toolbar"><h2>Tambah pemain</h2><button class="quiet small" id="logout">Keluar</button></div>
+  <form id="addForm">
+   <label for="playerName">Nickname Free Fire</label><input id="playerName" maxlength="24" required placeholder="Contoh: RakaGaming">
+   <label for="playerId">ID Player</label><input id="playerId" maxlength="24" required placeholder="Contoh: 123456789">
+   <button class="primary" type="submit">＋ Tambahkan ke antrean</button>
+  </form>
+  <p class="note">Nomor antrean dibuat otomatis. Data tersimpan di browser/perangkat ini.</p>
+ </div>
+</section>
+<section class="card">
+ <div class="stats">
+  <div class="stat"><b id="countWaiting">0</b><span>Menunggu</span></div>
+  <div class="stat"><b id="countPlaying">0</b><span>Sedang mabar</span></div>
+  <div class="stat"><b id="countDone">0</b><span>Selesai</span></div>
+ </div>
+ <div class="toolbar"><h2>Daftar antrean</h2><button class="secondary small" id="nextBtn" disabled>Panggil berikutnya →</button></div>
+ <div class="queue" id="queueList"></div>
+ <p class="note">Tampilan antrean ini bisa ditampilkan saat live. Untuk banyak admin/perangkat atau akses publik, perlu backend dan login sungguhan.</p>
+</section>
+</div>
+</main>
+<footer>FF Mabar Queue · Antrean sederhana untuk komunitas Free Fire</footer>
+<div id="toast" class="toast hidden"></div>
+<script>
+const ADMIN_PIN = "1234"; // Ganti PIN ini sebelum dipakai.
+const KEY = "ff_mabar_queue_v1";
+let players = [];
+let isAdmin = false;
+try { players = JSON.parse(localStorage.getItem(KEY) || "[]"); if(!Array.isArray(players)) players=[]; } catch { players=[]; }
+const $ = id => document.getElementById(id);
+function save(){ localStorage.setItem(KEY, JSON.stringify(players)); render(); }
+function notify(msg){ $("toast").textContent=msg; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),2200); }
+function statusText(s){return ({waiting:"Menunggu",called:"Dipanggil",playing:"Sedang mabar",done:"Selesai"})[s]||"Menunggu";}
+function render(){
+ const waiting=players.filter(p=>p.status==="waiting"||p.status==="called").length;
+ $("countWaiting").textContent=waiting;
+ $("countPlaying").textContent=players.filter(p=>p.status==="playing").length;
+ $("countDone").textContent=players.filter(p=>p.status==="done").length;
+ $("nextBtn").disabled=!isAdmin || !players.some(p=>p.status==="waiting");
+ const list=$("queueList"); list.innerHTML="";
+ if(!players.length){list.innerHTML='<div class="empty">Belum ada pemain dalam antrean.</div>';return;}
+ players.forEach(p=>{
+  const item=document.createElement("div");item.className="player";
+  const num=document.createElement("div");num.className="num";num.textContent="#"+p.no;
+  const info=document.createElement("div");
+  const name=document.createElement("div");name.className="name";name.textContent=p.name;
+  const id=document.createElement("div");id.className="id";id.textContent="ID: "+p.playerId;
+  info.append(name,id);
+  const right=document.createElement("div");right.className="right";
+  const badge=document.createElement("span");badge.className="status "+p.status;badge.textContent=statusText(p.status);right.append(badge);
+  if(isAdmin){
+   if(p.status==="called"){
+    const play=document.createElement("button");play.className="secondary small";play.textContent="Mulai";play.onclick=()=>change(p.no,"playing");right.append(play);
+   }
+   if(p.status==="playing"){
+    const done=document.createElement("button");done.className="secondary small";done.textContent="Selesai";done.onclick=()=>change(p.no,"done");right.append(done);
+   }
+   if(p.status==="waiting"){
+    const call=document.createElement("button");call.className="secondary small";call.textContent="Panggil";call.onclick=()=>change(p.no,"called");right.append(call);
+   }
+   const del=document.createElement("button");del.className="danger small";del.textContent="Hapus";del.onclick=()=>{if(confirm("Hapus "+p.name+" dari antrean?")){players=players.filter(x=>x.no!==p.no);save();}};right.append(del);
+  }
+  item.append(num,info,right);list.append(item);
+ });
+}
+function change(no,status){const p=players.find(x=>x.no===no);if(p){p.status=status;save();}}
+function setAdmin(on){isAdmin=on;$("loginPanel").classList.toggle("hidden",on);$("adminPanel").classList.toggle("hidden",!on);$("loginBtn").classList.toggle("hidden",on);render();}
+$("unlock").onclick=()=>{if($("pin").value===ADMIN_PIN){setAdmin(true);$("pin").value="";notify("Berhasil masuk sebagai admin.");}else notify("PIN salah.");};
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click();});
+$("loginBtn").onclick=()=>{$("pin").focus();window.scrollTo({top:0,behavior:"smooth"});};
+$("logout").onclick=()=>setAdmin(false);
+$("addForm").onsubmit=e=>{e.preventDefault();const name=$("playerName").value.trim(),playerId=$("playerId").value.trim();if(!name||!playerId)return;
+ const no=players.reduce((m,p)=>Math.max(m,p.no),0)+1;
+ players.push({no,name,playerId,status:"waiting",createdAt:Date.now()});$("addForm").reset();save();notify("Pemain berhasil ditambahkan.");};
+$("nextBtn").onclick=()=>{const p=players.find(x=>x.status==="waiting");if(p){p.status="called";save();notify(p.name+" dipanggil.");}};
+render();
+</script>
+</body>
+</html>

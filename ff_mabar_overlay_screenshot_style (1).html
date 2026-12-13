@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antrean Main - FF Mabar</title>
+<style>
+:root{--panel:rgba(20,22,26,.94);--row:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--muted:#a4a7ae;--yellow:#ffc928}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:transparent;color:#f7f7f8;font-family:Arial,Helvetica,sans-serif}
+body{padding:12px}
+.queue-card{width:min(100%,900px);background:var(--panel);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.top{min-height:72px;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.title{font-size:clamp(20px,3.4vw,30px);font-weight:800;letter-spacing:-.7px}
+.pills{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.pill{padding:9px 15px;border-radius:24px;background:#3a3c41;color:#f5f5f5;font-size:clamp(12px,2vw,17px);font-weight:800;white-space:nowrap}
+.pill.ws{background:var(--yellow);color:#171717}
+.rows{padding:5px 0 8px}
+.player{min-height:84px;display:grid;grid-template-columns:66px minmax(90px,1fr) auto auto;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.045)}
+.player:last-child{border-bottom:0}
+.number{width:58px;height:58px;border-radius:15px;background:#30343a;display:grid;place-items:center;font-size:clamp(20px,3vw,28px);font-weight:800}
+.player.current{background:rgba(255,255,255,.065)}
+.player.current .number{background:#f4f4f2;color:#171717}
+.nickname{font-size:clamp(17px,2.8vw,25px);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.playerid{font-size:clamp(12px,2vw,18px);color:var(--muted);white-space:nowrap}
+.next{border:2px solid #888b91;border-radius:22px;padding:7px 13px;font-size:clamp(11px,1.7vw,15px);font-weight:800;letter-spacing:.4px}
+.empty{padding:24px;text-align:center;color:#b7bac1;font-size:15px}
+@media(max-width:520px){body{padding:7px}.top{padding:12px 13px;min-height:60px}.player{grid-template-columns:48px minmax(65px,1fr) auto;gap:9px;padding:10px 12px;min-height:66px}.number{width:44px;height:44px;border-radius:12px}.playerid{grid-column:2;grid-row:2;margin-top:-8px}.next{grid-column:3;grid-row:1/3}.nickname{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="queue-card">
+ <div class="top">
+  <div class="title">Antrean main</div>
+  <div class="pills"><div class="pill ws" id="ws">WS 0</div><div class="pill" id="waiting">0 menunggu</div></div>
+ </div>
+ <div class="rows" id="rows"><div class="empty">Belum ada pemain dalam antrean</div></div>
+</div>
+<script>
+const KEY="ff_mabar_queue_v1";
+const params=new URLSearchParams(location.search);
+const maxRows=Math.max(1,Math.min(12,Number(params.get("limit"))||8));
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function refresh(){
+ let data=[];try{data=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(data))data=[];}catch{}
+ const pending=data.filter(p=>p.status==="waiting"||p.status==="called").sort((a,b)=>a.no-b.no);
+ const active=data.find(p=>p.status==="playing")||data.find(p=>p.status==="called");
+ document.getElementById("waiting").textContent=pending.length+" menunggu";
+ // WS is a manual streak counter placeholder; set via ?ws=number
+ document.getElementById("ws").textContent="WS "+(params.get("ws")||"0");
+ const rows=document.getElementById("rows");
+ if(!pending.length){rows.innerHTML='<div class="empty">Belum ada pemain dalam antrean</div>';return;}
+ rows.innerHTML=pending.slice(0,maxRows).map((p,i)=>{
+  const isNext=active ? p.no===active.no : i===0;
+  return `<div class="player ${isNext?'current':''}">
+   <div class="number">${esc(p.no)}</div>
+   <div class="nickname">${esc(p.name)}</div>
+   <div class="playerid">ID: ${esc(p.playerId)}</div>
+   ${isNext?'<div class="next">NEXT</div>':'<div></div>'}
+  </div>`;
+ }).join("");
+}
+refresh();setInterval(refresh,900);window.addEventListener("storage",refresh);
+</script>
+</body></html>
